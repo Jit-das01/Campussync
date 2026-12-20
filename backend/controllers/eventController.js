@@ -28,6 +28,11 @@ exports.createEvent = async (req, res) => {
 
 exports.deleteEvent = async (req, res) => {
   try {
+    const ev = await db.query('SELECT organizer_id FROM events WHERE id = $1', [req.params.id]);
+    if (!ev.rows.length) return res.status(404).json({ message: 'Event not found' });
+    if (req.user.role !== 'admin' && ev.rows[0].organizer_id !== req.user.id)
+      return res.status(403).json({ message: 'Not allowed' });
+    await db.query('DELETE FROM registrations WHERE event_id = $1', [req.params.id]);
     await db.query('DELETE FROM events WHERE id = $1', [req.params.id]);
     res.json({ message: 'Event deleted' });
   } catch (err) { res.status(500).json({ message: err.message }); }

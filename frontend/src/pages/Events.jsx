@@ -5,6 +5,7 @@ export default function Events() {
   const [events, setEvents] = useState([])
   const [msg, setMsg] = useState('')
   const token = localStorage.getItem('token')
+  const user = JSON.parse(localStorage.getItem('user') || 'null')
 
   useEffect(() => {
     axios.get('https://campussync-jtdq.onrender.com/api/events').then(r => setEvents(r.data))
@@ -18,6 +19,18 @@ export default function Events() {
       setEvents(ev => ev.map(e => e.id === event_id ? { ...e, seats_left: e.seats_left - 1 } : e))
     } catch (err) {
       setMsg(err.response?.data?.message || 'Error')
+    }
+  }
+
+  const remove = async (id) => {
+    if (!window.confirm('Delete this event?')) return
+    try {
+      await axios.delete(`https://campussync-jtdq.onrender.com/api/events/${id}`,
+        { headers: { Authorization: `Bearer ${token}` } })
+      setEvents(ev => ev.filter(e => e.id !== id))
+      setMsg('Event deleted')
+    } catch (err) {
+      setMsg(err.response?.data?.message || 'Could not delete')
     }
   }
 
@@ -48,6 +61,12 @@ export default function Events() {
               >
                 {e.seats_left > 0 ? 'Register Now' : 'Full'}
               </button>
+              {user && (user.role === 'admin' || user.id === e.organizer_id) && (
+                <button onClick={() => remove(e.id)}
+                  style={{...btn, background:'transparent', border:'1px solid #e94560', color:'#e94560', cursor:'pointer'}}>
+                  Delete Event
+                </button>
+              )}
             </div>
           </div>
         ))}
