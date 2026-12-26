@@ -5,14 +5,19 @@ export default function Events() {
   const [events, setEvents] = useState([])
   const [msg, setMsg] = useState('')
   const user = JSON.parse(localStorage.getItem('user') || 'null')
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
 
   useEffect(() => {
-    api.get('/api/events').then(r => setEvents(r.data))
+    api.get('/api/events')
+      .then(r => setEvents(r.data))
+      .catch(err => setLoadError(errorMessage(err, 'Could not load events. The server may be waking up, try again in a moment.')))
+      .finally(() => setLoading(false))
   }, [])
 
   const register = async (event_id) => {
     try {
-      const { data } = await api.post('/api/registrations', { event_id })
+      await api.post('/api/registrations', { event_id })
       setMsg('Registered! Check My Tickets for your QR code.')
       setEvents(ev => ev.map(e => e.id === event_id ? { ...e, seats_left: e.seats_left - 1 } : e))
     } catch (err) {
@@ -35,7 +40,9 @@ export default function Events() {
     <div>
       <h2 style={{color:'#fff',marginBottom:'20px'}}>Upcoming Events</h2>
       {msg && <p style={{color:'#4ecca3',marginBottom:'16px'}}>{msg}</p>}
-      {events.length === 0 && <p style={{color:'#aaa'}}>No events yet. Organizers can create events.</p>}
+      {loading && <p style={{color:'#aaa'}}>Loading events...</p>}
+      {loadError && <p style={{color:'#e94560'}}>{loadError}</p>}
+      {!loading && !loadError && events.length === 0 && <p style={{color:'#aaa'}}>No events yet. Organizers can create events.</p>}
       <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(300px,1fr))',gap:'20px'}}>
         {events.map(e => (
           <div key={e.id} style={card}>

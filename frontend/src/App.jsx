@@ -10,6 +10,12 @@ const PrivateRoute = ({ children }) => {
   return localStorage.getItem('token') ? children : <Navigate to="/login" />
 }
 
+const OrganizerRoute = ({ children }) => {
+  const user = JSON.parse(localStorage.getItem('user') || 'null')
+  if (!localStorage.getItem('token')) return <Navigate to="/login" />
+  return user && (user.role === 'organizer' || user.role === 'admin') ? children : <Navigate to="/events" />
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -21,7 +27,7 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/events" element={<PrivateRoute><Events /></PrivateRoute>} />
           <Route path="/my-tickets" element={<PrivateRoute><MyTickets /></PrivateRoute>} />
-          <Route path="/create-event" element={<PrivateRoute><CreateEvent /></PrivateRoute>} />
+          <Route path="/create-event" element={<OrganizerRoute><CreateEvent /></OrganizerRoute>} />
         </Routes>
       </div>
     </BrowserRouter>
