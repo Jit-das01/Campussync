@@ -1,0 +1,7 @@
+// Use after the auth middleware: requireRole('organizer', 'admin')
+module.exports = (...allowed) => (req, res, next) => {
+  if (!req.user || !allowed.includes(req.user.role)) {
+    return res.status(403).json({ message: 'You do not have permission to do that' });
+  }
+  next();
+};
