@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import api, { errorMessage } from '../api'
 import { useNavigate, Link } from 'react-router-dom'
 
 export default function Login() {
+  useEffect(() => { document.title = 'Log in - CampusSync' }, [])
   const [form, setForm] = useState({ roll_no: '', password: '' })
   const [error, setError] = useState('')
   const navigate = useNavigate()

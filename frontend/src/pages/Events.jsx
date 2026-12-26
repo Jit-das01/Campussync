@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import api, { errorMessage } from '../api'
 
 export default function Events() {
   const [events, setEvents] = useState([])
   const [msg, setMsg] = useState('')
   const user = JSON.parse(localStorage.getItem('user') || 'null')
+  const navigate = useNavigate()
+  const loggedIn = Boolean(localStorage.getItem('token'))
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
 
   useEffect(() => {
+    document.title = 'Upcoming campus events - CampusSync'
     api.get('/api/events')
       .then(r => setEvents(r.data))
       .catch(err => setLoadError(errorMessage(err, 'Could not load events. The server may be waking up, try again in a moment.')))
@@ -16,6 +20,7 @@ export default function Events() {
   }, [])
 
   const register = async (event_id) => {
+    if (!loggedIn) { navigate('/login'); return }
     try {
       await api.post('/api/registrations', { event_id })
       setMsg('Registered! Check My Tickets for your QR code.')
@@ -63,7 +68,7 @@ export default function Events() {
                 disabled={e.seats_left <= 0}
                 style={{...btn, background: e.seats_left > 0 ? '#e94560' : '#555', cursor: e.seats_left > 0 ? 'pointer' : 'not-allowed'}}
               >
-                {e.seats_left > 0 ? 'Register Now' : 'Full'}
+                {e.seats_left <= 0 ? 'Full' : loggedIn ? 'Register Now' : 'Log in to register'}
               </button>
               {user && (user.role === 'admin' || user.id === e.organizer_id) && (
                 <button onClick={() => remove(e.id)}

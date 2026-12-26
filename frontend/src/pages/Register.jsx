@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import api, { errorMessage } from '../api'
 import { useNavigate, Link } from 'react-router-dom'
 
 const depts = ['BCA','BBA','B.Tech CSE','B.Tech ECE','MBA','MCA','B.Sc','Other']
 
 export default function Register() {
+  useEffect(() => { document.title = 'Create an account - CampusSync' }, [])
   const [form, setForm] = useState({ name:'', roll_no:'', email:'', password:'', department:'BCA', role:'student', organizer_code:'' })
   const [error, setError] = useState('')
   const navigate = useNavigate()

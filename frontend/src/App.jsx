@@ -25,7 +25,7 @@ export default function App() {
           <Route path="/" element={<Navigate to="/events" />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/events" element={<PrivateRoute><Events /></PrivateRoute>} />
+          <Route path="/events" element={<Events />} />
           <Route path="/my-tickets" element={<PrivateRoute><MyTickets /></PrivateRoute>} />
           <Route path="/create-event" element={<OrganizerRoute><CreateEvent /></OrganizerRoute>} />
         </Routes>
