@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import axios from 'axios'
+import api, { errorMessage } from '../api'
 import { useNavigate, Link } from 'react-router-dom'
 
 export default function Login() {
@@ -10,12 +10,12 @@ export default function Login() {
   const submit = async (e) => {
     e.preventDefault()
     try {
-      const { data } = await axios.post('https://campussync-jtdq.onrender.com/api/auth/login', form)
+      const { data } = await api.post('/api/auth/login', form)
       localStorage.setItem('token', data.token)
       localStorage.setItem('user', JSON.stringify(data.user))
       navigate('/events')
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed')
+      setError(errorMessage(err, 'Login failed'))
     }
   }
 

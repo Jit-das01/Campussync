@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react'
-import axios from 'axios'
+import api, { errorMessage } from '../api'
 
 export default function MyTickets() {
   const [tickets, setTickets] = useState([])
-  const token = localStorage.getItem('token')
 
   useEffect(() => {
-    axios.get('https://campussync-jtdq.onrender.com/api/registrations/mine',
-      { headers: { Authorization: `Bearer ${token}` } })
+    api.get('/api/registrations/mine')
       .then(r => setTickets(r.data))
   }, [])
 

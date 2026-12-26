@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import axios from 'axios'
+import api, { errorMessage } from '../api'
 import { useNavigate, Link } from 'react-router-dom'
 
 const depts = ['BCA','BBA','B.Tech CSE','B.Tech ECE','MBA','MCA','B.Sc','Other']
@@ -12,10 +12,10 @@ export default function Register() {
   const submit = async (e) => {
     e.preventDefault()
     try {
-      await axios.post('https://campussync-jtdq.onrender.com/api/auth/register', form)
+      await api.post('/api/auth/register', form)
       navigate('/login')
     } catch (err) {
-      setError(err.response?.data?.message || 'Registration failed')
+      setError(errorMessage(err, 'Registration failed'))
     }
   }
 

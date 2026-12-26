@@ -1,36 +1,33 @@
 import { useEffect, useState } from 'react'
-import axios from 'axios'
+import api, { errorMessage } from '../api'
 
 export default function Events() {
   const [events, setEvents] = useState([])
   const [msg, setMsg] = useState('')
-  const token = localStorage.getItem('token')
   const user = JSON.parse(localStorage.getItem('user') || 'null')
 
   useEffect(() => {
-    axios.get('https://campussync-jtdq.onrender.com/api/events').then(r => setEvents(r.data))
+    api.get('/api/events').then(r => setEvents(r.data))
   }, [])
 
   const register = async (event_id) => {
     try {
-      const { data } = await axios.post('https://campussync-jtdq.onrender.com/api/registrations', { event_id },
-        { headers: { Authorization: `Bearer ${token}` } })
+      const { data } = await api.post('/api/registrations', { event_id })
       setMsg('Registered! Check My Tickets for your QR code.')
       setEvents(ev => ev.map(e => e.id === event_id ? { ...e, seats_left: e.seats_left - 1 } : e))
     } catch (err) {
-      setMsg(err.response?.data?.message || 'Error')
+      setMsg(errorMessage(err, 'Could not register for this event'))
     }
   }
 
   const remove = async (id) => {
     if (!window.confirm('Delete this event?')) return
     try {
-      await axios.delete(`https://campussync-jtdq.onrender.com/api/events/${id}`,
-        { headers: { Authorization: `Bearer ${token}` } })
+      await api.delete(`/api/events/${id}`)
       setEvents(ev => ev.filter(e => e.id !== id))
       setMsg('Event deleted')
     } catch (err) {
-      setMsg(err.response?.data?.message || 'Could not delete')
+      setMsg(errorMessage(err, 'Could not delete the event'))
     }
   }
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import axios from 'axios'
+import api, { errorMessage } from '../api'
 import { useNavigate } from 'react-router-dom'
 
 const depts = ['ALL','BCA','BBA','B.Tech CSE','B.Tech ECE','MBA','MCA','B.Sc','Other']
@@ -7,18 +7,16 @@ const depts = ['ALL','BCA','BBA','B.Tech CSE','B.Tech ECE','MBA','MCA','B.Sc','O
 export default function CreateEvent() {
   const [form, setForm] = useState({ title:'', description:'', date:'', venue:'', capacity:100, department:'ALL' })
   const [msg, setMsg] = useState('')
-  const token = localStorage.getItem('token')
   const navigate = useNavigate()
 
   const submit = async (e) => {
     e.preventDefault()
     try {
-      await axios.post('https://campussync-jtdq.onrender.com/api/events', form,
-        { headers: { Authorization: `Bearer ${token}` } })
+      await api.post('/api/events', form)
       setMsg('Event created!')
       setTimeout(() => navigate('/events'), 1500)
     } catch (err) {
-      setMsg(err.response?.data?.message || 'Error creating event')
+      setMsg(errorMessage(err, 'Error creating event'))
     }
   }
 
